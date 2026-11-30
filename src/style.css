@@ -1,0 +1,26 @@
+.dashboard {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-areas:
+    "filters overview analysis"
+    "comparison comparison comparison";
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.dashboard > * { min-width: 0; }
+.filters { grid-area: filters; }
+.overview { grid-area: overview; }
+.analysis { grid-area: analysis; }
+.comparison { grid-area: comparison; }
+
+@media (max-width: 960px) {
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "filters"
+      "overview"
+      "analysis"
+      "comparison";
+  }
+}

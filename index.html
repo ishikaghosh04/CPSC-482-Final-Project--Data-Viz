@@ -1,0 +1,29 @@
+<header class="page-header">
+  <h1>Focus Wrapped</h1>
+</header>
+
+<main class="dashboard">
+  <aside class="filters" aria-labelledby="filters-title">
+    <h2 id="filters-title">Filters</h2>
+    <div id="filters"></div>
+    <p id="session-count" role="status"></p>
+    <button id="reset" type="button">Reset filters</button>
+  </aside>
+
+  <section class="overview">
+    <h2>What were we doing while listening?</h2>
+    <div id="activity-chart"></div>
+  </section>
+
+  <section class="analysis">
+    <h2>How does focus vary when the energy is off?</h2>
+    <div id="energy-chart"></div>
+  </section>
+
+  <section class="comparison">
+    <h2>Which genres had higher focus ratings?</h2>
+    <div id="genre-chart"></div>
+  </section>
+</main>
+
+<script type="module" src="/src/main.js"></script>
