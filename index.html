@@ -1,29 +1,48 @@
-<header class="page-header">
-  <h1>Focus Wrapped</h1>
-</header>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Focus Wrapped</title>
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="page-header">
+        <h1>Focus Wrapped</h1>
+        <span id="session-count" role="status"></span>
+      </header>
 
-<main class="dashboard">
-  <aside class="filters" aria-labelledby="filters-title">
-    <h2 id="filters-title">Filters</h2>
-    <div id="filters"></div>
-    <p id="session-count" role="status"></p>
-    <button id="reset" type="button">Reset filters</button>
-  </aside>
+      <div class="filters" role="group" aria-label="Dashboard filters">
+        <label>Listener <select id="person"></select></label>
+        <label>Activity <select id="activity"></select></label>
+        <label>Genre <select id="genre"></select></label>
+        <label>Lyrics <select id="lyrics"></select></label>
+        <button id="reset" type="button">Reset</button>
+      </div>
+      <div id="chips" class="chips" role="group" aria-label="Active filters"></div>
 
-  <section class="overview">
-    <h2>What were we doing while listening?</h2>
-    <div id="activity-chart"></div>
-  </section>
+      <div class="charts">
+        <section class="panel contour">
+          <header><h2>Focus by genre</h2><small>Ishika</small></header>
+          <div id="contour"></div>
+        </section>
 
-  <section class="analysis">
-    <h2>How does focus vary when the energy is off?</h2>
-    <div id="energy-chart"></div>
-  </section>
+        <section class="panel mismatch">
+          <header><h2>Focus by energy match</h2><small>Sami</small></header>
+          <div id="mismatch"></div>
+        </section>
 
-  <section class="comparison">
-    <h2>Which genres had higher focus ratings?</h2>
-    <div id="genre-chart"></div>
-  </section>
-</main>
+        <section class="panel faces">
+          <header><h2>Mood before and after</h2><small>Sneegha</small></header>
+          <div id="faces"></div>
+        </section>
 
-<script type="module" src="/src/main.js"></script>
+        <section class="panel mosaic">
+          <header><h2>Lyrics and focus</h2><small>Tausif</small></header>
+          <div id="mosaic"></div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
