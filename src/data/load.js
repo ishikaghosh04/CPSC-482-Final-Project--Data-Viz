@@ -3,9 +3,36 @@ import source from "./music.txt?raw";
 
 const text = (value) => String(value ?? "").trim();
 
+const familiarLabels = new Set([
+  "very familiar",
+  "extremely familiar",
+]);
+
+const lessFamiliarLabels = new Set([
+  "first time listening",
+  "heard once or twice",
+  "slightly familiar",
+  "somewhat familiar",
+]);
+
 function rating(value) {
-  const n = Number(text(value));
-  return Number.isInteger(n) && n >= 1 && n <= 5 ? n : null;
+  const number = Number(text(value));
+  return Number.isInteger(number) && number >= 1 && number <= 5
+    ? number
+    : null;
+}
+
+function getFamiliarityGroup(familiarity) {
+  if (familiarLabels.has(familiarity)) return "Familiar favourites";
+  if (lessFamiliarLabels.has(familiarity)) return "Less familiar songs";
+  return null;
+}
+
+function getDemand(need) {
+  if (need === null) return null;
+  if (need <= 2) return "Low";
+  if (need >= 4) return "High";
+  return "Medium";
 }
 
 export const rows = tsvParse(source.replace(/^\uFEFF/, ""))
@@ -14,17 +41,24 @@ export const rows = tsvParse(source.replace(/^\uFEFF/, ""))
     const wanted = rating(record["Music energy wanted"]);
     const need = rating(record["Focus required"]);
     const lyrics = text(record["Lyrics present"]).toLowerCase();
+    const familiarity = text(record["Music_Familiarity"]).toLowerCase() || null;
 
     return {
       person: text(record["Participant ID"]),
+      song: text(record["Song title and artist"]) || "Untitled session",
       activity: text(record.Activity),
       genre: text(record.Genre),
       lyrics: lyrics === "yes" ? "Yes" : lyrics === "no" ? "No" : null,
       energy,
+      wanted,
       need,
       focus: rating(record["Perceived effect on focus"]),
       gap: energy === null || wanted === null ? null : energy - wanted,
-      demand: need === null ? null : need <= 2 ? "Low" : need >= 4 ? "High" : "Medium",
+      demand: getDemand(need),
+      completion: text(record["Task_Completion_Status"]) || null,
+      difficulty: text(record["Task_Difficulty_Experienced"]) || null,
+      familiarity,
+      familiarityGroup: getFamiliarityGroup(familiarity),
       moodBefore: text(record["Mood_Before_Listening"]) || null,
       moodAfter: text(record["Mood_After_Listening"]) || null,
     };

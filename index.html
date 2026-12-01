@@ -8,7 +8,13 @@
   <body>
     <main class="dashboard">
       <header class="page-header">
-        <h1>Focus Wrapped</h1>
+        <div>
+          <h1>Focus Wrapped</h1>
+          <p class="dashboard-intro">
+            Filter by listener, activity, genre, or lyrics. Click a mark to update
+            the other charts, or hover for details.
+          </p>
+        </div>
         <span id="session-count" role="status"></span>
       </header>
 
@@ -22,27 +28,93 @@
       <div id="chips" class="chips" role="group" aria-label="Active filters"></div>
 
       <div class="charts">
-        <section class="panel contour">
-          <header><h2>Focus by genre</h2><small>Ishika</small></header>
-          <div id="contour"></div>
-        </section>
+  <section class="panel faces">
+    <header>
+      <h2>Mood before and after</h2>
+      <small>Sneegha</small>
+    </header>
+    <div id="faces"></div>
+  </section>
 
-        <section class="panel mismatch">
-          <header><h2>Focus by energy match</h2><small>Sami</small></header>
-          <div id="mismatch"></div>
-        </section>
+  <section class="panel contour">
+    <header>
+      <h2>Focus by genre</h2>
+      <small>Ishika</small>
+    </header>
+    <div id="contour"></div>
+  </section>
 
-        <section class="panel faces">
-          <header><h2>Mood before and after</h2><small>Sneegha</small></header>
-          <div id="faces"></div>
-        </section>
+  <section class="panel mismatch">
+    <header>
+      <h2>Focus by energy match</h2>
+      <small>Sami</small>
+    </header>
+    <div id="mismatch"></div>
+  </section>
 
-        <section class="panel mosaic">
-          <header><h2>Lyrics and focus</h2><small>Tausif</small></header>
-          <div id="mosaic"></div>
-        </section>
-      </div>
+  <section class="panel mosaic">
+    <header>
+      <h2>Lyrics and focus</h2>
+      <small>Tausif</small>
+    </header>
+    <div id="mosaic"></div>
+  </section>
+</div>
+
+<section class="detail-section" aria-labelledby="detail-heading">
+  <h2 id="detail-heading">Explore in detail</h2>
+
+  <div class="detail-context">
+    <span id="detail-listener">All listeners</span>
+    <div id="detail-chips" class="chips"
+         role="group" aria-label="Active filters in detail view"></div>
+    <span id="detail-count"></span>
+  </div>
+
+  <div class="detail-charts">
+    <div class="detail-column">
+      <h3>Task and music</h3>
+
+      <section class="panel">
+        <header>
+          <h4>Genre and task demand</h4>
+          <small>Manavpreet</small>
+        </header>
+        <div id="genre-demand"></div>
+      </section>
+
+      <section class="panel">
+        <header>
+          <h4>Lyrics by activity</h4>
+          <small>Sneegha</small>
+        </header>
+        <div id="activity-rings"></div>
+      </section>
+    </div>
+
+    <div class="detail-column">
+      <h3>Energy and familiarity</h3>
+
+      <section class="panel">
+        <header>
+          <h4>Where does focus drop?</h4>
+          <small>Ishika</small>
+        </header>
+        <div id="focus-drop"></div>
+      </section>
+
+      <section class="panel">
+        <header>
+          <h4>Focus Vinyl</h4>
+          <small>Tausif</small>
+        </header>
+        <div id="focus-vinyl"></div>
+      </section>
+    </div>
+  </div>
+</section>
     </main>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

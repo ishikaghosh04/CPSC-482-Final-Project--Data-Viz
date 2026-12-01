@@ -7,6 +7,39 @@ import {
   mosaic,
 } from "./charts/dashboardCharts.js";
 
+const detailModules = import.meta.glob(
+  [
+    "./charts/genreDemand.js",
+    "./charts/focusDrop.js",
+    "./charts/activityRings.js",
+    "./charts/focusVinyl.js",
+  ],
+  { eager: true },
+);
+
+const detailCharts = [
+  {
+    id: "genre-demand",
+    draw: detailModules["./charts/genreDemand.js"]?.genreDemand,
+    skip: ["genre", "demand"],
+  },
+  {
+    id: "focus-drop",
+    draw: detailModules["./charts/focusDrop.js"]?.focusDrop,
+    skip: ["energy"],
+  },
+  {
+    id: "activity-rings",
+    draw: detailModules["./charts/activityRings.js"]?.activityRings,
+    skip: ["activity", "lyrics"],
+  },
+  {
+    id: "focus-vinyl",
+    draw: detailModules["./charts/focusVinyl.js"]?.focusVinyl,
+    skip: ["energy", "familiarityGroup"],
+  },
+];
+
 const byId = (id) => document.getElementById(id);
 
 const unique = (key) =>
@@ -31,6 +64,8 @@ const fresh = () => ({
   need: null,
   moodBefore: null,
   moodAfter: null,
+  energy: null,
+  familiarityGroup: null,
 });
 
 let state = fresh();
@@ -58,12 +93,12 @@ function update(patch) {
 }
 
 function toggle(patch) {
-  const alreadySelected = Object.entries(patch).every(
+  const selected = Object.entries(patch).every(
     ([key, value]) => state[key] === value,
   );
 
   update(
-    alreadySelected
+    selected
       ? Object.fromEntries(Object.keys(patch).map((key) => [key, null]))
       : patch,
   );
@@ -79,6 +114,8 @@ const keyLabel = {
   need: (value) => `Focus required ${value}`,
   moodBefore: (value) => `Before: ${value}`,
   moodAfter: (value) => `After: ${value}`,
+  energy: (value) => `Energy ${value}`,
+  familiarityGroup: (value) => value,
 };
 
 for (const [key, [placeholder, values]] of Object.entries(controls)) {
@@ -108,7 +145,7 @@ function replaceChart(id, next) {
     return;
   }
 
-  // Capture dots where they are currently drawn, even mid-animation.
+  // Capture the visible positions, including any transition in progress.
   const positions = new Map(
     [...previous.querySelectorAll(dotSelector)].map((dot) => {
       const rect = dot.getBoundingClientRect();
@@ -163,28 +200,41 @@ function replaceChart(id, next) {
 }
 
 function render() {
+  document.documentElement.dataset.listener =
+    state.person?.trim().toLowerCase() ?? "all";
+
   for (const key of Object.keys(controls)) {
     byId(key).value = state[key] ?? "";
   }
 
-  const count = filtered().length;
-  byId("session-count").textContent =
-    `${count.toLocaleString()} matching ${count === 1 ? "session" : "sessions"}`;
+const count = filtered().length;
+const countText =
+  `${count.toLocaleString()} matching ${count === 1 ? "session" : "sessions"}`;
 
-  const chips = byId("chips");
-  chips.replaceChildren();
+byId("session-count").textContent = countText;
+byId("detail-count").textContent = countText;
+byId("detail-listener").textContent = state.person ?? "All listeners";
 
-  for (const [key, value] of Object.entries(state)) {
-    if (value === null) continue;
+const chips = byId("chips");
+const detailChips = byId("detail-chips");
+chips.replaceChildren();
+detailChips.replaceChildren();
 
-    const label = keyLabel[key](value);
+for (const [key, value] of Object.entries(state)) {
+  if (value === null) continue;
+
+  const label = keyLabel[key](value);
+  const targets = key === "person" ? [chips] : [chips, detailChips];
+
+  for (const target of targets) {
     const chip = document.createElement("button");
     chip.type = "button";
     chip.textContent = `${label} ×`;
     chip.setAttribute("aria-label", `Clear ${label}`);
     chip.addEventListener("click", () => update({ [key]: null }));
-    chips.append(chip);
+    target.append(chip);
   }
+}
 
   replaceChart(
     "contour",
@@ -205,6 +255,17 @@ function render() {
     "mosaic",
     mosaic(filtered(["need", "lyrics"]), state, toggle),
   );
+
+  for (const { id, draw, skip } of detailCharts) {
+    if (typeof draw === "function") {
+      replaceChart(id, draw(filtered(skip), state, toggle));
+    } else {
+      const placeholder = document.createElement("p");
+      placeholder.className = "empty";
+      placeholder.textContent = "Chart coming soon";
+      byId(id).replaceChildren(placeholder);
+    }
+  }
 }
 
 render();

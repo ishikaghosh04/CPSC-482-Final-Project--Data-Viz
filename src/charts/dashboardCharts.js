@@ -59,6 +59,17 @@ function button(label, active, select) {
 
 export function contour(rows, genres, state, toggle) {
   const root = plot("-290 -212 580 424", "Mean focus rating by genre");
+  const defs = svg(root, "defs");
+const gradient = svg(defs, "linearGradient", {
+  id: "focus-contour-gradient",
+  x1: "0%",
+  y1: "0%",
+  x2: "100%",
+  y2: "100%",
+});
+
+svg(gradient, "stop", { offset: "0%", class: "contour-stop-start" });
+svg(gradient, "stop", { offset: "100%", class: "contour-stop-end" });
   const radius = (score) => 38 + (score - 1) * 25;
   const point = (angle, r) => [Math.sin(angle) * r, -Math.cos(angle) * r];
 
@@ -169,8 +180,11 @@ export function mismatch(rows, state, toggle) {
     for (const { gap, score, scores } of groups) {
       if (score === null) continue;
       const mark = svg(layer, "g");
+      // Larger invisible click target.
       svg(mark, "circle", { cx: x(gap), cy: y(score), r: 10, fill: "transparent" });
-      svg(mark, "circle", { cx: x(gap), cy: y(score), r: 5,  });
+      // Visible dot, coloured by its series and tracked during transitions.
+      svg(mark, "circle", { cx: x(gap), cy: y(score), r: 5, class: "series-dot",
+    "data-motion-key": `${demand}:${gap}`, });
       const label = `${demand} demand · Gap ${gap} · Mean focus ${score.toFixed(2)}/5 · ${scores.length} songs`;
       clickable(mark, label, state.gap === gap && state.demand === demand,
         () => toggle({ gap, demand }));
